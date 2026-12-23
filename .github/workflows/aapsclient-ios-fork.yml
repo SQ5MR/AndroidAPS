@@ -86,6 +86,10 @@ jobs:
           perl -pi -e 's/PRODUCT_BUNDLE_IDENTIFIER = app\.aaps\.client2;/PRODUCT_BUNDLE_IDENTIFIER = "org.nightscout.\$(DEVELOPMENT_TEAM).aapsclient2";/g' "$PBX"
           perl -pi -e 's/PRODUCT_BUNDLE_IDENTIFIER = app\.aaps\.client;/PRODUCT_BUNDLE_IDENTIFIER = "org.nightscout.\$(DEVELOPMENT_TEAM).aapsclient";/g' "$PBX"
           echo "AAPS $APP_VERSION, app identifier org.nightscout.<TEAMID>.aapsclient"
+          # AAPS refuses to build a release version with uncommitted changes, so commit this one
+          # file. Only on this temporary machine: nothing is pushed to the fork.
+          git -c user.name="AAPSClient build" -c user.email="build@localhost" \
+            commit -m "Signing for own Apple team" -- "$PBX"
 
       # Written here rather than kept in the fork, so the fork stays one added file.
       - name: Write the Fastlane files
@@ -171,6 +175,10 @@ jobs:
                 phase.shell_script = phase.shell_script.sub("Release) KOTLIN_BUILD=Release ;;", "Release) KOTLIN_BUILD=Debug ;;")
               end
               project.save
+              # Same reason as in the "Adapt" step: Xcode starts Gradle again during the archive.
+              sh("git", "-C", File.dirname(PROJECT),
+                 "-c", "user.name=AAPSClient build", "-c", "user.email=build@localhost",
+                 "commit", "-m", "Manual signing for this build", "--", File.join(PROJECT, "project.pbxproj"))
               UI.message("Signing #{SCHEME} with '#{profile}' for #{BUNDLE_ID}")
 
               gym(
