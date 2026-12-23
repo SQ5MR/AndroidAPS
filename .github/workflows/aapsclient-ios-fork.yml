@@ -42,12 +42,14 @@ jobs:
   testflight:
     # Only in forks. The developers' own repository has its own TestFlight workflow.
     if: github.repository != 'nightscout/AndroidAPS'
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 300
 
     env:
       MATCH_REPO: ${{ vars.MATCH_REPO || format('{0}/Match-Secrets', github.repository_owner) }}
       AAPS_SCHEME: AAPSClient
+      # The default Xcode on macos-15 is 16.4; this project is made for Xcode 26.
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
 
     steps:
       # Only emptiness is checked, never a value, so nothing about a secret reaches the log.
